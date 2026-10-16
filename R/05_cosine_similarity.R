@@ -1,0 +1,13 @@
+# Illustrative iris measurements, NOT learned ML embeddings.
+normalize <- function(x) x/sqrt(sum(x*x))
+x <- as.numeric(iris[1,c('Petal.Length','Petal.Width')]); y <- as.numeric(iris[101,c('Petal.Length','Petal.Width')])
+u <- normalize(x); v <- normalize(y)
+cosine <- sum(u*v)
+stopifnot(abs(sum((u-v)^2)-2*(1-cosine))<1e-12)
+cat(sprintf('Iris example: cosine similarity = %.4f\n',cosine))
+png('figures/cosine_similarity.png',width=900,height=900,res=130)
+plot(NA,xlim=c(0,1.15),ylim=c(0,1.15),asp=1,xlab='Normalized petal length',ylab='Normalized petal width',main='Cosine similarity of normalized vectors')
+arrows(0,0,u[1],u[2],col='#3973a8',lwd=3,length=0.1)
+arrows(0,0,v[1],v[2],col='#d35400',lwd=3,length=0.1)
+legend('topleft',c('Iris row 1','Iris row 101'),col=c('#3973a8','#d35400'),lty=1,lwd=3,bty='n')
+dev.off()

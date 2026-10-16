@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: 'Please cite this software when using it.'
+title: 'Directional Statistics Lab'
+type: software
+authors:
+  - family-names: Kulkarni
+    given-names: Siddhesh
+version: 0.1.0
+license: MIT
+keywords:
+  - directional statistics
+  - circular statistics
+  - statistics education
