@@ -1,4 +1,4 @@
-# Directional Statistics Lab (v0.2.0 release candidate)
+# Directional Statistics Lab v0.2.0
 
 A lightweight **base R** teaching companion for an educational article on directional statistics. This is a collection of reproducible demonstrations, **not** an installable R package or Shiny app.
 
