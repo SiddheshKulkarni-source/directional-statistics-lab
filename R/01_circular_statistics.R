@@ -7,5 +7,6 @@ circular_summary <- function(deg) {
   c(mean_direction_deg=mu, resultant_length=R, circular_variance=1-R)
 }
 print(circular_summary(c(359,1)))
-stopifnot(abs(circular_summary(c(359,1))[1]) < 1e-9)
+mu0 <- unname(circular_summary(c(359,1))[1])
+stopifnot(abs(((mu0+180) %% 360)-180) < 1e-9)
 stopifnot(is.na(circular_summary(c(0,180))[1]))

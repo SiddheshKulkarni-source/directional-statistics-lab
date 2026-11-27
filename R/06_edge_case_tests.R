@@ -1,4 +1,4 @@
-# Directional Statistics Lab v0.1.0 — edge-case and numerical checks
+# Directional Statistics Lab v0.2.0 — edge-case and numerical checks
 # Run from the repository root:
 #   source("R/06_edge_case_tests.R")
 # Uses base R only. No testthat or other packages required.
@@ -10,7 +10,7 @@ if (!file.exists("R/01_circular_statistics.R") ||
 }
 if (!dir.exists("figures")) dir.create("figures")
 
-# Load the exact functions from the v0.1.0 demonstrations.
+# Load the exact functions from the v0.2.0 demonstrations.
 # Separate environment avoids replacing objects in your global workspace.
 test_env <- new.env(parent = globalenv())
 for (f in c("01_circular_statistics.R", "03_von_mises.R",
@@ -133,15 +133,41 @@ check("360-to-0 recoding leaves circular mean unchanged",
       angular_difference(unname(cs(d$wind_dir)["mean_direction_deg"]),
                          unname(cs(d$wind_dir %% 360)["mean_direction_deg"])) < 1e-8)
 
+cat("\n========== New checks for v0.2.0 ==========\n")
+# Run the actual revised wind demonstration in a separate environment.
+wind_env <- new.env(parent = globalenv())
+source("R/02_jfk_wind.R", local = wind_env)
+check("Local recoding arithmetic mean is 7.5",
+      near(wind_env$recoded_mean, 7.5))
+check("Local recoding preserves the physical bearings",
+      near(wind_env$recoded_dir %% 360, d$wind_dir %% 360))
+check("Local recoding preserves the circular mean and resultant length",
+      angular_difference(unname(cs(wind_env$recoded_dir)["mean_direction_deg"]),
+                         unname(jfk["mean_direction_deg"])) < 1e-8 &&
+      near(unname(cs(wind_env$recoded_dir)["resultant_length"]),
+           unname(jfk["resultant_length"])))
+check("Axial eigenvector and doubling agree at 10 degrees",
+      axial_difference(test_env$axial_eigen_summary(test_env$example_angles), 10) < 1e-8 &&
+      axial_difference(test_env$axial_eigen_summary(test_env$example_angles),
+                       unname(ax(test_env$example_angles)["mean_axis_deg"])) < 1e-8)
+check("Tied axial eigenvalues give an undefined mean axis",
+      is.na(test_env$axial_eigen_summary(c(0, 90))))
+check("Constructed vectors A and B have cosine 0.8",
+      near(test_env$sim(test_env$A, test_env$B), 0.8))
+check("Constructed vectors A and C have cosine 0",
+      near(test_env$sim(test_env$A, test_env$C), 0))
+check("Scaling B by five preserves cosine similarity",
+      near(test_env$sim(test_env$A, 5*test_env$B), 0.8))
+
 cat("\n==========================================\n")
 cat(sprintf("EDGE-CASE TEST SUMMARY: %d passed, %d failed\n", n_pass, n_fail))
 cat("==========================================\n")
 if (n_fail > 0L) {
   cat("Failures:\n", paste0(" - ", failures, collapse = "\n"), "\n", sep = "")
-  stop("Some edge-case tests failed. Do not publish v0.1.0 until resolved.")
+  stop("Some edge-case tests failed. Do not publish v0.2.0 until resolved.")
 } else {
   cat("All tested cases passed. Note: this is a targeted test suite, not a full software audit.\n")
 }
-cat("\nKnown limitation: v0.1.0's axial_summary and normalize functions do not\n")
+cat("\nKnown limitation: The axial_summary, axial_eigen_summary and normalize functions do not\n")
 cat("yet explicitly reject invalid/zero-length inputs. Add those guards in a\n")
 cat("future revision if exposing these as user-facing functions.\n")
